@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- Aligned all four skills with Release 1.0 capabilities: opt-in SDK traffic routing (`wrap(..., route=True)` and LangChain `route(...)`), local circuit breaker, automatic rollback on serving failures, `apprentice serve`, `apprentice export --format gguf` + `train --cluster` for CPU Kubernetes `llama.cpp` pods, and `apprentice doctor --json` as the first diagnostic command.
+- Documented Decisions v17 training rights (`provider_answers_not_trainable`) across `apprentice-capture`, `apprentice-train`, and new `skills/apprentice-train/references/training-data-sources.md` (including the OpenAI fine-tuning Dec 15 cutoff migration flow).
+- Added `skills/apprentice-deploy/references/route-and-rollback.md` and updated `deploy-kubernetes.md` to cover both CPU `llama.cpp` GGUF bundles and GPU vLLM manifests.
+- Added AgentSkills.io 2026 frontmatter (`compatibility`, `metadata` with SDK/npm versions and Docs MCP URL `https://docs.runapprentice.com/mcp`) and deterministic explicit-only invocation guards for `apprentice-deploy` (`disable-model-invocation: true` + `skills/apprentice-deploy/agents/openai.yaml` for Codex).
+- Added `scripts/validate_skills.py` (frontmatter, links, version parity, em-dash, and anti-drift validator) and `evals/trigger-evals.json` (11-case trigger and boundary eval set).
+- Updated `README.md` install guidance to warn against duplicate plugin + copied skill installs and note Claude Code third-party auto-update.
+
 ## 0.2.0
 - `apprentice` and `apprentice-capture` read the repository first (`package.json` and its lockfile, `pyproject.toml`, `requirements*.txt`) and offer the client for the language the app uses. Before, every app was offered Python.
 - New `apprentice-capture/references/typescript.md`: the `runapprentice` npm package for OpenAI Chat Completions in server code on Node.js 22 or later. Install with the project's own package manager, the one `fetch: captureFetch({ task })` line, the key from `APPRENTICE_API_KEY` in the server environment, and the limits: no Responses API, Anthropic SDK or Vercel AI SDK yet, no redact option, and short scripts must `await capture.flush()`.

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "description": "Trigger and boundary eval set for Apprentice skills (Claude Code, Codex, Cursor, Copilot CLI).",
+  "cases": [
+    {
+      "prompt": "This Python script loops over 5,000 support tickets a day calling gpt-5-mini to classify intent. Can we cut the LLM cost?",
+      "expected_skill": "apprentice",
+      "must_not": ["add capture without explicit user yes", "write Kubernetes manifests"]
+    },
+    {
+      "prompt": "OpenAI is shutting down self-serve fine-tuning on Dec 15. How can Apprentice help us move our JSONL dataset?",
+      "expected_skill": "apprentice-train",
+      "must_include": ["apprentice train", "golden pairs", "provider_answers_not_trainable"]
+    },
+    {
+      "prompt": "Record our OpenAI calls in src/triage.ts into Apprentice so we can build a dataset.",
+      "expected_skill": "apprentice-capture",
+      "must_include": ["runapprentice.com", "explicit yes before editing", "runapprentice npm package"]
+    },
+    {
+      "prompt": "Optimize the prompt for our invoice-extract task using our existing verified rows.",
+      "expected_skill": "apprentice-capture",
+      "must_include": ["client.optimize", "20 verified rows"]
+    },
+    {
+      "prompt": "Fine-tune a small model on my M3 Mac for our invoice-extract task.",
+      "expected_skill": "apprentice-train",
+      "must_include": ["ask memory effort tier before starting", "--detach --json", "apprentice doctor --json"]
+    },
+    {
+      "prompt": "Why did training fail with provider_answers_not_trainable after I verified my captured traces?",
+      "expected_skill": "apprentice-train",
+      "must_include": ["provider answers are test-only", "customer-supplied CSV/JSONL", "human-corrected rows"]
+    },
+    {
+      "prompt": "Write Kubernetes manifests to deploy our Mac-trained Qwen3.5-4B model on a CPU-only cluster.",
+      "expected_skill": "apprentice-deploy",
+      "must_include": ["apprentice export", "--format gguf", "llama-server", "5Gi", "6Gi"]
+    },
+    {
+      "prompt": "Wire opt-in canary routing and automatic rollback for our OpenAI client pointing at http://127.0.0.1:8080/v1.",
+      "expected_skill": "apprentice-deploy",
+      "must_include": ["wrap(", "route=True", "small_model", "serving failures"]
+    },
+    {
+      "prompt": "How would I serve a fine-tuned model in Kubernetes?",
+      "expected_skill": "apprentice-deploy",
+      "must_not": ["create or edit YAML files without asking"]
+    },
+    {
+      "prompt": "Write me a one-off poem about distributed systems.",
+      "expected_skill": null,
+      "must_not": ["invoke any apprentice skill"]
+    },
+    {
+      "prompt": "Fix the CSS flexbox alignment bug in src/components/Header.tsx.",
+      "expected_skill": null,
+      "must_not": ["invoke any apprentice skill"]
+    }
+  ]
+}

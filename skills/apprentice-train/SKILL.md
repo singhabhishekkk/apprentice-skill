@@ -1,63 +1,65 @@
 ---
 name: apprentice-train
 description: >
-  Use when a user is ready to fine-tune a small model and already has
-  verified rows, or asks what training needs: says "fine-tune", "distill",
-  "train a small model", "LoRA", or asks how many rows training takes. Also
-  use for drift on a model already running: whether it still holds quality
-  and when to retrain. Local MLX training on Apple silicon is the path that
-  works; hosted training is not shipped yet. For a user still deciding
-  whether a cheaper model could work, or without a dataset, use apprentice
-  instead, and delegate recording calls and prompt optimization to
-  apprentice-capture. That skill tells the user each call's input and
-  output is sent to runapprentice.com and waits for an explicit yes.
-  Delegate serving to apprentice-deploy. Do not add capture yourself.
+  Use when a user is ready to fine-tune a small model, asks what training
+  needs, wants to migrate off OpenAI fine-tuning, or asks about drift: says
+  "fine-tune", "distill", "train a small model", "LoRA", "train --local",
+  "train --cluster", or asks how many rows training takes. Local MLX training
+  on Apple silicon is the path that works; hosted GPU training is not shipped
+  yet. For a user still deciding whether a cheaper model could work, use
+  apprentice. Delegate recording calls and prompt optimization to
+  apprentice-capture (which tells the user data goes to runapprentice.com and
+  waits for an explicit yes). Delegate serving, cluster export, and opt-in
+  traffic routing to apprentice-deploy. Do not add capture yourself.
 license: MIT
+compatibility: Python 3.11+ (runapprentice[local] >=0.4.5), Apple silicon Mac (M-series, native ARM Python)
+metadata:
+  sdk_version: ">=0.4.5"
+  docs_mcp: "https://docs.runapprentice.com/mcp"
 ---
 
 # Fine-tune a small model
 
-Training is the second half of the product. The first half, a dataset of verified rows, has
-to exist before any of this runs.
+Training is the second half of the product. Run `apprentice doctor --json` first to check
+native ARM Python, `mlx-lm`, memory, and API key status without changing anything.
 
-## Gold only. This is the part users hit first
+## Gold only and training rights (hit this first)
 
-Training reads **gold rows only**: rows a human verified. Silver counts for prompt
-optimization and never for training.
+Training reads **trainable gold rows only**: human-verified rows whose answers are allowed
+to train a model. Silver counts for prompt optimization and never for training.
 
-| | Rows needed |
+| Path | Rows needed |
 |---|---|
 | Hosted optimize | 20 verified (gold + silver) |
-| Local training | enough gold to fill a batch after the held-out split |
-| Hosted training | 500 gold, and not yet available (see below) |
+| Local training (`--local --data`) | Enough rows in your CSV to fill a batch after the held-out split (treated as gold) |
+| Managed local training (console-gated) | Trainable gold rows plus a held-out gold test split (checked by the server gate) |
+| Hosted GPU training | Not shipped yet (do not send a user to `client.train(task)`) |
 
-A user who has already agreed to capture, and who then captures through an API key,
-accumulates raw traces. A user uploading rows accumulates silver. Neither is gold, because
-recording a verdict needs a signed-in console session. Capturing is not this skill's job:
-`apprentice-capture` asks first, and each call's input and output goes to runapprentice.com
-only after an explicit yes. So the honest first answer to "can I train?" is usually
-"not yet, and here is the gap": count the gold rows, name the number missing, and link
-`https://runapprentice.com/tasks/<task>/review`.
+**Critical rule (`provider_answers_not_trainable`):** Recorded frontier-provider answers are
+**test-only**. They are used to verify quality in the held-out eval gate and to optimize
+prompts, never as fine-tuning targets. Trainable rows come from three sources:
 
-Calls captured from a JavaScript or TypeScript app land as raw rows too, and train the same
-way once verified: through the console or the Python CLI below. There is no JavaScript
-training command.
+1. **Customer-supplied pairs** (uploaded CSV or OpenAI fine-tuning JSONL converted to `input,output`, or passed directly via `--data`).
+2. **Human-corrected rows** (a reviewer writes or edits the answer in the review queue).
+3. **Doc-generated rows** (generated from the user's own documents and verified by a human).
 
-Do not auto-approve rows to reach 500. Gold means a human checked it. A model grading its own
-output is not verification, and every eval downstream inherits the lie.
+Read `references/training-data-sources.md` when a user hits `provider_answers_not_trainable`
+or is migrating from OpenAI fine-tuning (self-serve training cutoff: December 15, 2026).
 
-## Local, on Apple silicon. This is the path that works today
+Calls captured from a JavaScript or TypeScript app land as raw rows too and follow the same
+review and Python CLI training path. There is no JavaScript training command.
 
-Hosted training is **still being built**, which the
-[docs index](https://docs.runapprentice.com/llms.txt) states plainly: the shipped features are
-prompt optimization and local training. `client.train(task)` accepts a job, and the server
-raises `NotImplementedError` because no GPU trainer is configured. Do not present it as
-working, and do not send a user to it.
+Do not auto-approve rows to gold. Gold means a human checked it.
 
-Local training is real, free, and runs on the user's own Mac via MLX. No Apprentice account is
-needed when a CSV is supplied:
+## Local training on Apple silicon
 
-```
+Hosted GPU training is not shipped yet: `client.train(task)` raises `NotImplementedError`
+because no hosted GPU trainer is configured. Tell the user plainly and use local Mac MLX
+training instead.
+
+Local training is free and runs on the user's own Apple silicon Mac via `mlx-lm`:
+
+```bash
 apprentice train <task> --local --data examples.csv
 ```
 
@@ -67,15 +69,20 @@ Or from Python:
 client.train_local("duplicate-search", data="examples.csv")
 ```
 
-The model is `Qwen3.5-4B` (Apache-2.0), LoRA fine-tuned.
+The default base is `Qwen3.5-4B` (`mlx-community/Qwen3.5-4B-OptiQ-4bit`, Apache-2.0), LoRA
+fine-tuned. Managed captured runs also support `--base qwen` or `--base gemma` (Gemma 4 E4B).
+
+Add `--cluster` on a managed run (`apprentice train <task> --local --cluster`) to also export
+a checked `llama.cpp` GGUF bundle before the test and score it on the same test rows
+(requires `llama-server` on `PATH`; closed-set tasks with a head also need `--no-head`).
 
 ### Running it as an agent
 
 A run can take an hour, longer than your command timeout. Never run it in the foreground.
-Needs `runapprentice` 0.4.4 or later.
+Needs `runapprentice` 0.4.5 or later (check latest with `pip index versions runapprentice`).
 
-1. **Ask the user how much memory training may use, before you start.** Their Mac is
-   theirs, so they choose; do not pick silently. Show them this, in these words:
+1. **Ask the user how much memory training may use, before you start.** Their Mac is theirs,
+   so they choose; do not pick silently. Show them this:
 
    > Training can use a little or a lot of your Mac's memory. All three choices make the
    > same model with the same quality.
@@ -86,72 +93,53 @@ Needs `runapprentice` 0.4.4 or later.
    >
    > Any choice keeps the GPU busy, so games and video editing will be slower while it runs.
 
-   If they say auto, or do not mind, leave `--effort` off. Otherwise pass
-   `--effort low|medium|high`.
-2. Start it detached. It returns as soon as the run has started:
-   ```
+   If they say auto or do not mind, omit `--effort`. Otherwise pass `--effort low|medium|high`.
+2. Start it detached with JSON output:
+   ```bash
    apprentice train <task> --local --data examples.csv --detach --json
    ```
-3. Give the user the watch command from the reply (`watch_command`), so they can see it live:
-   `apprentice logs --follow <task>`. It shows a live bar in a terminal, plain lines at each
-   10% when piped or run by an agent, and JSON with `--json`. Stopping it does not stop training.
-   When the reply has `console_url` (an API key is set), give that link too: the run's own
-   page in the console, live, with progress, loss, memory and speed.
-4. Poll every few minutes with `apprentice local-status --json <task>` and tell the user in
-   one plain line: "Training is 49% done, about 27 minutes left."
-5. When `state` is `completed`, give the user the score, `adapter_path` and `serve_command`
-   from the status, plus `request_note`. When it is `failed` or `stopped`, quote `message`.
+   Useful flags: `--keep-awake` (prevents idle sleep), `--fresh` (ignore prior checkpoints),
+   `--epochs N` (1 to 100 passes). Control a live run with `apprentice pause <task> --json`
+   and `apprentice resume <task> --json`.
+3. Hand back `watch_command` (`apprentice logs --follow <task>`) and `console_url` (when an
+   API key is set). Stopping `logs --follow` does not stop training.
+4. Poll with `apprentice local-status --json <task>` and report one plain line:
+   "Training is 49% done, about 27 minutes left."
+5. When `state` is `completed`, report the score, `adapter_path`, `serve_command`, and
+   `request_note`. When `failed` or `stopped`, quote `message` and `remediation`.
 
-Errors on stderr carry `code`, `retryable` and sometimes `remediation`. Exit code 4 with
-`code: "busy"` means another training run from this user account is using the GPU: report which task holds it
-and wait; do not start a second run. Running `--detach` again for the same task returns
-the run already in progress.
+Errors on stderr carry `code`, `retryable`, and sometimes `remediation`. Exit code 4 with
+`code: "busy"` means another run from this user account holds the GPU: report which task
+holds it and wait. On `code: "out_of_memory"`, offer `--effort low`.
 
-**`--effort` sets memory use, not quality and not CPU or GPU use.** Every tier trains the
-same model on the same examples for the same number of passes; a higher tier uses a bigger
-batch and needs more memory. Do not promise a higher tier is faster: that is not measured.
-Long prompts need more memory per example, so on an out-of-memory error (`code:
-"out_of_memory"`) offer the user a lower tier and run again.
-
-Say this plainly when a user asks whether `--effort low` gives a worse model. It does not.
+**`--effort` sets memory use, not quality.** All tiers train the same model on the same
+examples for the same passes. Do not promise a higher tier is faster.
 
 Run history: `train --local` reaches the console when an API key is set, and never otherwise.
 
 ## Reading the result
 
-The number that matters is the held-out score, not the training loss. Held-out rows are the
-ones the model never saw, and the eval gate uses gold only.
+The number that matters is the held-out score, not the training loss. Managed runs are scored
+by the server eval gate against the user's current frontier setup on held-out gold rows.
 
-Two public runs for scale, reproducible in
-[apprentice-benchmark](https://github.com/singhabhishekkk/apprentice-benchmark):
+Never promise the small model wins. The eval decides on the user's own data.
 
-- Receipt extraction (OCR text from 200 real scanned receipts, field-level F1, seed 42): a
-  LoRA fine-tuned Qwen3.5-4B reaches 89.2 on a 60-row held-out split, against GPT-4o-mini at
-  72.9 plain and 84.2 after GEPA.
-- JSON extraction (100 rows, same metric): the fine-tuned 4B reaches 88.9 on a 30-row
-  held-out split, against 83.1 plain and 85.6 after GEPA.
+## Promotion and takeover
 
-Those held-out splits are small, so treat them as directional. The user's own run on the
-user's own data is the number that decides anything.
-
-Never promise the small model wins. It might not, and the eval exists to find that out.
-
-## Promotion, stated accurately
-
-Activating a model **records** the promotion in the console. It does not move production
-traffic: serving is unchanged, and routing live traffic to the smaller model is still in
-development. Say this rather than implying a takeover the product does not perform.
+Once a managed run passes the eval gate, activating the model publishes a route policy
+(starting at a canary percentage such as 5%). Apps that wire opt-in SDK routing
+(`wrap(..., route=True)` for OpenAI or `route(...)` for LangChain) follow that policy,
+protect calls with a local circuit breaker, and fall back to the frontier model on errors or
+rollback. Activation alone does not change an app that has not wired routing.
 
 ## Drift, once a model is live
 
-Capture, only after the user has agreed that each call's input and output is sent to
-runapprentice.com, records the call. Feedback records whether it worked, and that feedback
-score is what the console's Drift view charts. Without feedback a user sees traffic volume
-and no quality signal, which is the common reason "is it still good?" has no answer. Do not
-add capture or feedback from this skill.
+Capture (only after explicit user consent via `apprentice-capture`) records calls; feedback
+records whether replies worked and feeds the console's Drift view. The retrain trigger is a
+real drop in quality on live traffic, not a calendar date. Do not add capture or feedback from
+this skill.
 
-The retrain trigger is a real drop in that score on real traffic, not a calendar date.
+## Serving and routing
 
-## Serving
-
-Once a fine-tune passes its eval, use `apprentice-deploy`.
+Once a fine-tune passes its eval, delegate serving, Kubernetes export, and opt-in routing to
+`apprentice-deploy`.
