@@ -70,33 +70,48 @@ Read it before installing; it is shorter than this README.
 
 ## Install
 
-**Claude Code**
+Pick **one** install method per agent. Installing both a plugin and a copied `npx skills add` folder loads every skill twice.
+
+**Claude Code (plugin, self-updating once enabled)**
 
 ```bash
 /plugin marketplace add singhabhishekkk/apprentice-skill
 /plugin install apprentice@apprentice
 ```
 
-**Codex / GitHub Copilot CLI**
+Claude Code leaves auto-update off for third-party marketplaces by default. To keep the skill current, run `/plugin`, open the Marketplaces tab, select `apprentice`, and enable auto-update.
 
-The open [skills](https://github.com/vercel-labs/skills) CLI copies the skill into the right
-directory for whichever agent you name (works for Claude Code too):
+**Codex (CLI and app)**
 
 ```bash
-npx skills add singhabhishekkk/apprentice-skill -a codex
-npx skills add singhabhishekkk/apprentice-skill -a github-copilot
+codex plugin marketplace add singhabhishekkk/apprentice-skill
+codex plugin add apprentice@apprentice
 ```
 
-Or manually: both agents look for `SKILL.md` directly inside each skill folder, so copy the
-inner `skills/apprentice` folder, not the repo root.
+**Cursor / GitHub Copilot CLI / any AgentSkills.io harness**
+
+The open [skills](https://github.com/vercel-labs/skills) CLI copies the skills into the right directory for whichever agent you name:
+
+```bash
+npx skills add singhabhishekkk/apprentice-skill --skill '*' -a github-copilot
+npx skills add singhabhishekkk/apprentice-skill --skill '*' -a cursor
+```
+
+Or manually: agents look for `SKILL.md` directly inside each skill folder, so copy the inner `skills/*` folders, not the repo root:
 
 ```bash
 git clone https://github.com/singhabhishekkk/apprentice-skill /tmp/apprentice-skill
-cp -r /tmp/apprentice-skill/skills/apprentice ~/.agents/skills/apprentice
+cp -r /tmp/apprentice-skill/skills/* ~/.agents/skills/
 ```
 
 Copilot CLI scans `.agents/skills`, `.claude/skills`, `.github/skills` (project) and
 `~/.copilot/skills`, `~/.agents/skills` (personal).
+
+## Docs and MCP for coding agents
+
+- Hosted Docs MCP server: `https://docs.runapprentice.com/mcp`
+- Agent index: [docs.runapprentice.com/llms.txt](https://docs.runapprentice.com/llms.txt)
+- Full documentation in one Markdown file: [docs.runapprentice.com/llms-full.txt](https://docs.runapprentice.com/llms-full.txt)
 
 ## Network and credentials
 
@@ -121,10 +136,12 @@ Copilot CLI scans `.agents/skills`, `.claude/skills`, `.github/skills` (project)
 
 ## Repo layout
 
-- `skills/apprentice/SKILL.md`, the skill itself, shared by all three agents
+- `skills/apprentice*/SKILL.md`, the four skills with `references/` and Codex `agents/openai.yaml`
 - `.claude-plugin/`, native Claude Code plugin + self-hosted marketplace
 - `.codex-plugin/`, native Codex plugin
 - `.grok-plugin/` and `.cursor-plugin/`, plugin manifests for Grok Bot and Cursor
+- `scripts/validate_skills.py`, spec, link, anti-drift, and manifest-parity validator
+- `evals/trigger-evals.json`, skill trigger and boundary test cases
 
 ## Try the product
 
