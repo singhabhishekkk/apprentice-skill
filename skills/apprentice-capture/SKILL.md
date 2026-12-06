@@ -5,17 +5,17 @@ description: >
   dataset or to optimize a prompt: "capture my calls", "record traces",
   "log these to Apprentice", "optimize this prompt". Covers Python apps
   (OpenAI, Anthropic, LangChain) and JavaScript or TypeScript apps that use
-  the OpenAI client. Before adding any capture line or upload, tell the user
+  the OpenAI or Anthropic SDK. Before adding any capture line or upload, tell the user
   that each call's input and output is sent to runapprentice.com and wait for
   an explicit yes. Never add capture silently. The line stays visible in the
   repo and comes out by deleting it. Never capture secrets or personal data
   (PII). Delegate fine-tuning to apprentice-train and serving or routing to
   apprentice-deploy.
 license: MIT
-compatibility: Python 3.11+ (runapprentice >=0.4.5) or Node.js 22+ (runapprentice >=0.1.0)
+compatibility: Python 3.11+ (runapprentice >=0.4.5) or Node.js 22+ (runapprentice >=0.2.0)
 metadata:
   sdk_version: ">=0.4.5"
-  npm_version: ">=0.1.0"
+  npm_version: ">=0.2.0"
   docs_mcp: "https://docs.runapprentice.com/mcp"
 ---
 
@@ -28,13 +28,13 @@ expensive, is not permission to record it.
 
 Before you write a line, find the language of the file that makes the model call:
 
-- `package.json` with `openai` in its dependencies, plus a lockfile (`package-lock.json`,
+- `package.json` with `openai` or `@anthropic-ai/sdk` in its dependencies, plus a lockfile (`package-lock.json`,
   `bun.lock`, `bun.lockb`, `pnpm-lock.yaml`, `yarn.lock`): a JavaScript or TypeScript app.
   Read `references/typescript.md` before you go on. It has the line, the limits, and the checks.
 - `pyproject.toml` or `requirements*.txt`: a Python app. The rest of this file covers it.
 
 Offer the client for that language. If the JavaScript app uses something the JavaScript
-package does not record yet (the Responses API, the Anthropic SDK, the Vercel AI SDK), say
+package does not record yet (the OpenAI Responses API or the Vercel AI SDK), say
 so plainly and do not add anything.
 
 ## Say where the data goes, and wait
@@ -170,7 +170,8 @@ apprentice optimize <task> --local --data examples.csv
 ```
 
 Local optimize is scored as JSON extraction only, so every output must be a JSON object or
-array; the CLI refuses other data before spending anything. `optimize --local` is never
+array; the CLI refuses other data before spending anything. It writes `optimized_prompt.txt`
+beside `optimized_program.json` and prints where to place the prompt. `optimize --local` is never
 recorded in the console and does not send rows to runapprentice.com.
 
 ## Hand back the link, every time
