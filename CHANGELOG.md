@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+- Updated `apprentice` and `apprentice-capture` (including `references/typescript.md`) to cover `runapprentice` npm `>=0.2.0` with Anthropic Messages capture (`@anthropic-ai/sdk` via `captureFetch`) alongside OpenAI Chat Completions.
+- Added `apprentice convert-pairs <file.jsonl>` to `skills/apprentice-train/references/training-data-sources.md` for migrating OpenAI fine-tuning JSONL datasets.
+- Noted `optimized_prompt.txt` output for `apprentice optimize --local` in `skills/apprentice-capture/SKILL.md`.
+
 ## 0.3.0
 - Aligned all four skills with Release 1.0 capabilities: opt-in SDK traffic routing (`wrap(..., route=True)` and LangChain `route(...)`), local circuit breaker, automatic rollback on serving failures, `apprentice serve`, `apprentice export --format gguf` + `train --cluster` for CPU Kubernetes `llama.cpp` pods, and `apprentice doctor --json` as the first diagnostic command.
 - Documented Decisions v17 training rights (`provider_answers_not_trainable`) across `apprentice-capture`, `apprentice-train`, and new `skills/apprentice-train/references/training-data-sources.md` (including the OpenAI fine-tuning Dec 15 cutoff migration flow).

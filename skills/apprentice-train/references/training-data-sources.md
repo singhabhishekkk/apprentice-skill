@@ -22,8 +22,8 @@ training query filters through an allowlist of trainable sources:
 1. **Bring existing golden pairs (fastest for OpenAI fine-tuning refugees).**
    OpenAI self-serve fine-tuning stops accepting new training jobs on December 15, 2026.
    Teams with existing OpenAI fine-tuning JSONL (`messages` with `user` and `assistant`
-   turns) or CSV datasets already own their training pairs. Convert to `input,output` CSV
-   and either:
+   turns) or CSV datasets already own their training pairs. Convert OpenAI fine-tuning JSONL
+   to `input,output` CSV with `apprentice convert-pairs <file.jsonl>` and either:
    - Run completely locally without an account: `apprentice train <task> --local --data golden.csv`
    - Or upload to Apprentice (`client.datasets.upload(task, path="golden.csv")`), verify rows
      in `https://runapprentice.com/tasks/<task>/review`, and run a managed eval-gated training.

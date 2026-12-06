@@ -1,15 +1,17 @@
 # Capture in a JavaScript or TypeScript app
 
-For an app that calls OpenAI Chat Completions through the `openai` npm package. The rules in
-`SKILL.md` still hold: say where the data goes, wait for an explicit yes, keep the line in the
-repo, and never capture secrets or personal data.
+For an app that calls OpenAI Chat Completions through the `openai` npm package or Anthropic
+Messages through `@anthropic-ai/sdk` (`runapprentice >= 0.2.0`). The rules in `SKILL.md` still
+hold: say where the data goes, wait for an explicit yes, keep the line in the repo, and never
+capture secrets or personal data.
 
 ## Before you add anything
 
 **Check it fits.** All of these must be true. If one is not, say which and stop.
 
-- The call is `openai.chat.completions.create(...)`. The package does not record the
-  Responses API, the Anthropic SDK or the Vercel AI SDK yet.
+- The call is `openai.chat.completions.create(...)` or `anthropic.messages.create(...)`
+  (Anthropic Messages requires `runapprentice >= 0.2.0`). The package does not record the
+  OpenAI Responses API or the Vercel AI SDK yet.
 - The code runs on a server, with Node.js 22 or later (`node --version`). In a browser the
   hook passes the call through and records nothing.
 - The request holds no secrets or personal data. The JavaScript package has no redact option
@@ -19,11 +21,12 @@ repo, and never capture secrets or personal data.
 
 > Each call's input and output is sent to runapprentice.com and stored on your task there. I will add that only if you say yes.
 
-Then add one line about scope, because the hook wraps the whole client: every Chat Completions
-call made through that OpenAI client is recorded under one task, with the full request (the
-messages, the tool definitions and the settings) and the full reply. It sends no request
-headers, so the OpenAI key is not sent. If that client serves other jobs too, offer a separate
-client for the repeated job. The yes rules in `SKILL.md` apply unchanged.
+Then add one line about scope, because the hook wraps the whole client: every OpenAI Chat
+Completions or Anthropic Messages call made through that client is recorded under one task,
+with the full request (messages, system prompt, tool definitions, and settings) and the full
+reply. It sends no provider request headers, so provider API keys are not sent. If that client
+serves other jobs too, offer a separate client for the repeated job. The yes rules in `SKILL.md`
+apply unchanged.
 
 ## Install the right package
 
@@ -47,13 +50,22 @@ belongs to another party.
 
 ## The line
 
-Add `fetch` to the `new OpenAI(...)` call the app already has, and keep its other options:
+Add `fetch` to the `new OpenAI(...)` or `new Anthropic(...)` call the app already has, and keep its other options:
 
 ```ts
 import OpenAI from "openai";
 import { captureFetch } from "runapprentice";
 
 const openai = new OpenAI({ fetch: captureFetch({ task: "<task>" }) });
+```
+
+For the official Anthropic SDK (`runapprentice >= 0.2.0`):
+
+```ts
+import Anthropic from "@anthropic-ai/sdk";
+import { captureFetch } from "runapprentice";
+
+const anthropic = new Anthropic({ fetch: captureFetch({ task: "<task>" }) });
 ```
 
 Then say which file changed, and that removing `fetch: captureFetch(...)` removes capture.
@@ -85,9 +97,9 @@ If the server runtime offers `waitUntil`, pass it: `captureFetch({ task: "<task>
 
 ## Check that a call was recorded
 
-Do not stop at adding the line. Run one Chat Completions call through the hooked client, with
-the user's OK if it spends money or touches production, and read the reply to the end. Then
-read the counts from `await capture.flush()`:
+Do not stop at adding the line. Run one OpenAI Chat Completions or Anthropic Messages call
+through the hooked client, with the user's OK if it spends money or touches production, and read
+the reply to the end. Then read the counts from `await capture.flush()`:
 
 | `flush()` returns | Meaning |
 |---|---|
@@ -95,7 +107,7 @@ read the counts from `await capture.flush()`:
 | `{ capture_missing_key: 1 }` | No key in that process's environment. Nothing was sent |
 | any other code | Quote the warning the hook printed (`runapprentice [<code>] ...`) to the user |
 
-`{}` means a recorded call only after a Chat Completions call went through the hook; with no
+`{}` means a recorded call only after a supported call went through the hook; with no
 call, it is also `{}`. For a server, make one request to the endpoint and look for the call at
 the link below instead.
 

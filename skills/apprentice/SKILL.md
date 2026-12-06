@@ -14,10 +14,10 @@ description: >
   NOT use for one-off prompts, chat UX, or creative writing. Do NOT add
   capture yourself.
 license: MIT
-compatibility: Python 3.11+ (runapprentice >=0.4.5) or Node.js 22+ (runapprentice >=0.1.0); Apple silicon Mac for local MLX training
+compatibility: Python 3.11+ (runapprentice >=0.4.5) or Node.js 22+ (runapprentice >=0.2.0); Apple silicon Mac for local MLX training
 metadata:
   sdk_version: ">=0.4.5"
-  npm_version: ">=0.1.0"
+  npm_version: ">=0.2.0"
   docs_mcp: "https://docs.runapprentice.com/mcp"
   llms_txt: "https://docs.runapprentice.com/llms.txt"
 ---
@@ -56,14 +56,14 @@ Read the project files first, before you write a line or name a package:
 
 | You find | The app is | Offer |
 |---|---|---|
-| `package.json` with `openai` in its dependencies, plus a lockfile (`package-lock.json`, `bun.lock`, `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`) | JavaScript or TypeScript | The `runapprentice` npm package |
+| `package.json` with `openai` or `@anthropic-ai/sdk` in its dependencies, plus a lockfile (`package-lock.json`, `bun.lock`, `bun.lockb`, `pnpm-lock.yaml` or `yarn.lock`) | JavaScript or TypeScript | The `runapprentice` npm package |
 | `pyproject.toml` or `requirements*.txt` with `openai`, `anthropic`, or `langchain` | Python | The `runapprentice` Python package |
 | Both | Both | The client for the language of the file that makes the call |
 
 Offer the client for the language the app uses. Do not offer Python to a JavaScript app.
 Never hardcode a stale package version from memory: check `pip index versions runapprentice`
 or `npm view runapprentice version` before pinning. The JavaScript package records OpenAI
-Chat Completions calls in server code today; `apprentice-capture` has the details and limits.
+Chat Completions and Anthropic Messages calls in server code; `apprentice-capture` has the details and limits.
 
 ## Match the answer to the question
 
