@@ -32,8 +32,9 @@ training/validation rows. On managed runs you can also pass `--cluster` during t
 (`apprentice train <task> --local --cluster`) to score the bundle directly on the held-out
 test split beside the Mac adapter.
 
-Current limit: classifier heads are not carried on GGUF bundles yet (for closed-set tasks
-with `--cluster`, pass `--no-head`).
+Keep-or-pass classifier heads (`head/head.npz`) are carried, verified, calibrated, and served
+on `llama.cpp` bundles alongside the adapter. Action heads on generated tool runs still return
+`bundle_head_pending`.
 
 ### 2. What to write for llama.cpp
 

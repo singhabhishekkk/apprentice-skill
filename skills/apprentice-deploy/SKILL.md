@@ -99,8 +99,9 @@ writing any manifest.
 - **Mac-trained Qwen3.5-4B to Kubernetes (no GPU required):** Export a verified bundle with
   `apprentice export <task> --format gguf --json` (uses the pinned
   `Qwen3.5-4B-OptiQ-matched-Q8_0.gguf` base and verifies >=90% next-token match and >=99.5%
-  sure-token match against MLX before writing). Classifier heads are not yet carried on
-  GGUF bundles (use `--no-head` for closed-set tasks on `--cluster`).
+  sure-token match against MLX before writing). Keep-or-pass classifier heads (`head/head.npz`)
+  are carried, verified, calibrated, and served on `llama.cpp` bundles alongside the adapter;
+  action heads on generated tool runs still return `bundle_head_pending`.
 - **GPU cluster (vLLM):** Needs at least one NVIDIA GPU node. Do not claim a raw MLX adapter
   loads directly into vLLM without conversion.
 
