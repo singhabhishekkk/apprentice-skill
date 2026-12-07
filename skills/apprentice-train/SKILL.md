@@ -36,12 +36,16 @@ to train a model. Silver counts for prompt optimization and never for training.
 | Hosted GPU training | Not shipped yet (do not send a user to `client.train(task)`) |
 
 **Critical rule (`provider_answers_not_trainable`):** Recorded frontier-provider answers are
-**test-only**. They are used to verify quality in the held-out eval gate and to optimize
-prompts, never as fine-tuning targets. Trainable rows come from three sources:
+**test-only**. They verify quality in the held-out eval gate and optimize prompts, never supply
+fine-tuning targets. Trainable gold rows today come from two sources:
 
-1. **Customer-supplied pairs** (uploaded CSV or OpenAI fine-tuning JSONL converted to `input,output`, or passed directly via `--data`).
-2. **Human-corrected rows** (a reviewer writes or edits the answer in the review queue).
-3. **Doc-generated rows** (generated from the user's own documents and verified by a human).
+1. **Customer-supplied uploads** (uploaded CSV or OpenAI fine-tuning JSONL converted to `input,output`, or passed directly via `--data`; excludes `history_import` uploads).
+2. **Human corrections of customer uploads** (a reviewer edits an uploaded pair in the review queue).
+
+Captured traces (`source="trace"`), human edits of captured traces (ancestry walks back to the
+trace), doc-generated drafts (`source="synthetic"`, currently written by a frontier model), and
+history imports are all excluded from fine-tuning, even after human verification. Clean customer
+inputs remain yours; only provider outputs and edits derived from them are blocked.
 
 Read `references/training-data-sources.md` when a user hits `provider_answers_not_trainable`
 or is migrating from OpenAI fine-tuning (self-serve training cutoff: December 15, 2026).
@@ -73,8 +77,9 @@ The default base is `Qwen3.5-4B` (`mlx-community/Qwen3.5-4B-OptiQ-4bit`, Apache-
 fine-tuned. Managed captured runs also support `--base qwen` or `--base gemma` (Gemma 4 E4B).
 
 Add `--cluster` on a managed run (`apprentice train <task> --local --cluster`) to also export
-a checked `llama.cpp` GGUF bundle before the test and score it on the same test rows
-(requires `llama-server` on `PATH`; closed-set tasks with a head also need `--no-head`).
+a checked `llama.cpp` GGUF bundle (including keep-or-pass classifier heads `head/head.npz`)
+before the test and score it on the same test rows (requires `llama-server` on `PATH`;
+generated tool runs with an action head still return `bundle_head_pending`).
 
 ### Running it as an agent
 

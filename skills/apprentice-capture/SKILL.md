@@ -195,8 +195,9 @@ Say what is waiting there, not just the address: "6 rows uploaded as silver, ver
 - **Provider answers are test-only for training (`provider_answers_not_trainable`).** Captured
   frontier answers can be reviewed and used in the held-out eval gate and for prompt
   optimization, never as fine-tuning targets. Trainable gold rows come from customer-supplied
-  pairs (CSV/JSONL upload), human-corrected rows, or doc-generated rows. Delegate training
-  details to `apprentice-train`.
+  uploads (CSV/JSONL) and human corrections of those uploads (doc-generated drafts, history
+  imports, and edits of captured traces are excluded from training). Delegate training details
+  to `apprentice-train`.
 
 Do not auto-approve rows to gold to clear a threshold. Gold means a human checked it.
 

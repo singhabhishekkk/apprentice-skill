@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+- Aligned `apprentice-train`, `apprentice-capture`, and `references/training-data-sources.md` with `training_answers.py`: trainable gold rows today come from plain customer uploads and corrections of those uploads, while captured provider traces, edits of captured traces, doc-generated drafts, and history imports stay excluded from fine-tuning (still usable for prompt optimization and eval-gate benchmarking).
+- Updated `apprentice-train` and `apprentice-deploy/references/deploy-kubernetes.md` to reflect shipped 16e keep-or-pass classifier head (`head/head.npz`) support on `llama.cpp` GGUF bundles.
+
 ## 0.3.1
 - Updated `apprentice` and `apprentice-capture` (including `references/typescript.md`) to cover `runapprentice` npm `>=0.2.0` with Anthropic Messages capture (`@anthropic-ai/sdk` via `captureFetch`) alongside OpenAI Chat Completions.
 - Added `apprentice convert-pairs <file.jsonl>` to `skills/apprentice-train/references/training-data-sources.md` for migrating OpenAI fine-tuning JSONL datasets.
