@@ -3,6 +3,21 @@
 Read this file when the user asks to connect their application to a served small model
 with eval-gated canary traffic, circuit-breaker protection, and rollback.
 
+## Consent required before wiring SDK routing
+
+Before adding `wrap(..., route=True)` or `runapprentice.langchain.route(...)` to a user's
+app, tell the user plainly and wait for an explicit yes:
+
+- Both SDK routing wrappers also capture completed frontier calls (each call's input,
+  output, and request envelope) and send them to `runapprentice.com` (or their configured
+  `APPRENTICE_BASE_URL`), alongside route telemetry events.
+- Never capture secrets or personal data (PII). Pass an in-process `redact` callback if
+  requests can contain sensitive text.
+- If the user wants routing with zero payload capture to Apprentice (for example a model
+  trained only on uploaded files), do not add the SDK wrapper: point `OPENAI_BASE_URL`
+  directly at the served endpoint (`http://127.0.0.1:8080/v1` or their cluster service)
+  and keep rollback via env/config.
+
 ## Prerequisites
 
 1. A managed training run passed the server eval gate.
