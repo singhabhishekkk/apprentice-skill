@@ -29,6 +29,9 @@
       "Write"
     ],
     "websiteURL": "https://runapprentice.com",
+    "supportURL": "https://runapprentice.com/support",
+    "privacyPolicyURL": "https://runapprentice.com/privacy",
+    "termsOfServiceURL": "https://runapprentice.com/terms",
     "defaultPrompt": [
       "Find repeatable frontier-model calls in this codebase.",
       "Could a smaller model handle the repeated LLM call in this file?",
