@@ -9,9 +9,12 @@ description: >
   and mlx_lm.server), checked GGUF export for Kubernetes llama.cpp pods,
   GPU vLLM manifests, and opt-in SDK traffic routing with rollback. Never
   volunteer deployment while capturing calls, optimizing a prompt, or
-  training: delegate those to apprentice-capture and apprentice-train. Do
-  not add capture. apprentice-capture asks first and sends each call's input
-  and output to runapprentice.com only after an explicit yes.
+  training: delegate those to apprentice-capture and apprentice-train. Local
+  serving and Kubernetes manifests do not add call capture. Wiring SDK
+  routing (wrap(..., route=True) or langchain.route(...)) records completed
+  frontier calls (inputs, outputs, and request envelopes) to
+  runapprentice.com, so tell the user first and wait for an explicit yes
+  before adding SDK routing.
 license: MIT
 disable-model-invocation: true
 compatibility: Python 3.11+ (runapprentice[local] >=0.4.5); mlx-lm >=0.32.2 on Apple silicon for Mac serving; llama.cpp or vLLM for Kubernetes
@@ -23,10 +26,15 @@ metadata:
 # Serve, export, and route a fine-tuned model
 
 Only when asked. A user uploading rows or running an optimize job has not asked to deploy
-anything, and offering manifests there is noise at best. This skill does not add call
-capture. Recording inputs and outputs belongs to `apprentice-capture`, and only after the
-user has been told that each call's input and output is sent to runapprentice.com and has
-said yes.
+anything, and offering manifests there is noise at best. Local serving (`apprentice serve`,
+`mlx_lm.server`) and Kubernetes manifests do not add call capture. Opt-in SDK routing
+(`wrap(..., route=True)` and `runapprentice.langchain.route(...)`) is different: in the SDK,
+both wrappers also record completed frontier calls (inputs, outputs, and request envelopes)
+to `runapprentice.com` (or the user's configured `APPRENTICE_BASE_URL`) alongside route
+telemetry events. Before adding SDK routing to an app, state that plainly, mention the
+in-process `redact` callback option, and wait for an explicit yes. If the user wants zero
+call capture back to Apprentice, point their client directly at the local or cluster endpoint
+via `OPENAI_BASE_URL` instead of adding the SDK router.
 
 **Asking about deployment is not asking for files.** "How would I serve this?", "what does
 Kubernetes need?", "is my cluster big enough?" are questions: answer them, write nothing.
